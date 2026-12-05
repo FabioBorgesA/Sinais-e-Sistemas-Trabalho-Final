@@ -1,0 +1,24 @@
+[project]
+name = "receptor-fdm"
+version = "0.1.0"
+description = "Projeto Final TI0116 Sinais e Sistemas (UFC): receptor de um canal FDM"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["testes"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+# E/W/F: erros e estilo; N: nomes; C90: complexidade; B: armadilhas comuns; SIM: simplificações
+select = ["E", "W", "F", "N", "C90", "B", "SIM"]
+# N818 pede sufixo "Error" em exceções; em português o equivalente é o prefixo "Erro"
+ignore = ["N818"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 5  # funções pequenas e com poucos caminhos (Clean Code)
+
+[tool.coverage.run]
+source = ["receptor"]
