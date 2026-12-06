@@ -130,6 +130,23 @@
       }
     ]
   },
+  "especificacao_da_mascara": {
+    "figura": "figuras/mascara_sobre_espectro.png",
+    "fim_da_passagem_hz": 675.0,
+    "inicio_da_rejeicao_hz": 825.0,
+    "largura_da_transicao_hz": 150.0,
+    "ondulacao_maxima_db": 0.5,
+    "variacao_de_amplitude_na_passagem_percentual": 5.93,
+    "interferencia_acima_do_nosso_db": 20.21,
+    "taxa_de_erro_alvo": 1e-06,
+    "relacao_necessaria_para_o_bpsk_db": 10.53,
+    "atenuacao_minima_necessaria_db": 30.74,
+    "maximo_de_coeficientes_fir": 863,
+    "atenuacao_maxima_viavel_db": 46.67,
+    "atenuacao_escolhida_db": 45.0,
+    "folga_sobre_o_minimo_db": 14.26,
+    "relacao_sinal_interferencia_apos_filtro_db": 24.79
+  },
   "fir": {
     "figuras": [
       "figuras/fir_modulo.png",
@@ -172,6 +189,27 @@
       }
     ]
   },
+  "projeto_iir": {
+    "figuras": [
+      "figuras/iir_modulo.png",
+      "figuras/iir_passagem.png",
+      "figuras/iir_fase.png",
+      "figuras/iir_atraso_grupo.png"
+    ],
+    "familias_ordens_minimas": {
+      "butterworth": 32,
+      "chebyshev_1": 11,
+      "chebyshev_2": 11,
+      "eliptico": 6
+    },
+    "familia": "eliptico",
+    "ordem": 6,
+    "secoes_sos": 3,
+    "multiplicacoes_por_amostra": 15,
+    "ondulacao_na_passagem_db": 0.5,
+    "atenuacao_na_rejeicao_db": 45.0,
+    "atende_a_mascara": true
+  },
   "recepcao_fir": {
     "figuras": [
       "figuras/fir_varredura_de_atraso.png",
@@ -188,6 +226,20 @@
     "fator_q": 13.258,
     "abertura_do_olho": 0.6545,
     "bits_de_referencia": "bits_de_referencia.npy"
+  },
+  "recepcao_iir": {
+    "figuras": [
+      "figuras/iir_varredura_de_atraso.png"
+    ],
+    "texto_decodificado": "TI0116 PROJETO FINAL | GRUPO G07 | CODIGO BP3G-NBY9",
+    "crc_ok": [
+      true,
+      true,
+      true
+    ],
+    "atraso_grupo_medio_0_300hz": 40.939,
+    "atraso_amostras": 41,
+    "ber_contra_fir": 0.0
   },
   "estudo_de_ordem_fir": {
     "figuras": [
@@ -3075,45 +3127,10 @@
       }
     ]
   },
-  "projeto_iir": {
-    "figuras": [
-      "figuras\\iir_modulo.png",
-      "figuras\\iir_passagem.png",
-      "figuras\\iir_fase.png",
-      "figuras\\iir_atraso_grupo.png"
-    ],
-    "familias_ordens_minimas": {
-      "butterworth": 32,
-      "chebyshev_1": 11,
-      "chebyshev_2": 11,
-      "eliptico": 6
-    },
-    "familia": "eliptico",
-    "ordem": 6,
-    "secoes_sos": 3,
-    "multiplicacoes_por_amostra": 15,
-    "ondulacao_na_passagem_db": 0.5,
-    "atenuacao_na_rejeicao_db": 45.0,
-    "atende_a_mascara": true
-  },
-  "recepcao_iir": {
-    "figuras": [
-      "figuras\\iir_varredura_de_atraso.png"
-    ],
-    "texto_decodificado": "TI0116 PROJETO FINAL | GRUPO G07 | CODIGO BP3G-NBY9",
-    "crc_ok": [
-      true,
-      true,
-      true
-    ],
-    "atraso_grupo_medio_0_300hz": 40.939,
-    "atraso_amostras": 41,
-    "ber_contra_fir": 0.0
-  },
   "estudo_de_ordem_iir": {
     "figuras": [
-      "figuras\\iir_ber_ordem.png",
-      "figuras\\iir_fator_q_por_ordem.png"
+      "figuras/iir_ber_ordem.png",
+      "figuras/iir_fator_q_por_ordem.png"
     ],
     "ordem_minima_funcional": 4,
     "ponto_de_falha_ordem": 3,

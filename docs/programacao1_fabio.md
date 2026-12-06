@@ -4,7 +4,7 @@
 
 Este documento registra tudo o que foi feito na parte de Programação 1: os métodos, os arquivos usados e
 gerados, os números obtidos e as figuras. Ele serve de base para as seções do relatório final que tratam
-das etapas 1, 2, 4a, 5 e 6 do enunciado e para a comparação da etapa 7. Os números aqui vêm de
+das etapas 1, 2, 3, 4a, 5 e 6 do enunciado e para a comparação da etapa 7. Os números aqui vêm de
 `resultados.json`; se algo for executado de novo, aquele arquivo é a fonte oficial.
 
 ---
@@ -16,7 +16,7 @@ das etapas 1, 2, 4a, 5 e 6 do enunciado e para a comparação da etapa 7. Os nú
 3. [Arquivos usados e gerados](#3-arquivos-usados-e-gerados)
 4. [Etapa 1: análise espectral de r[n]](#4-etapa-1-análise-espectral-de-rn)
 5. [Etapa 2: translação para a banda base](#5-etapa-2-translação-para-a-banda-base)
-6. [Máscara provisória e limite do arquivo](#6-máscara-provisória-e-limite-do-arquivo)
+6. [Etapa 3: especificação da máscara](#6-etapa-3-especificação-da-máscara)
 7. [Etapa 4a: projeto do FIR](#7-etapa-4a-projeto-do-fir)
 8. [Etapa 5: recepção com o FIR](#8-etapa-5-recepção-com-o-fir)
 9. [Etapa 6: estudo de ordem do FIR](#9-etapa-6-estudo-de-ordem-do-fir)
@@ -39,6 +39,7 @@ das etapas 1, 2, 4a, 5 e 6 do enunciado e para a comparação da etapa 7. Os nú
 | Vizinho mais forte (4800 Hz) | +20,5 dB acima do nosso canal |
 | Interferência somada em 1500 Hz após a translação | +20,2 dB acima do nosso canal |
 | Distância entre as bordas (nosso canal × vizinho) | 150 Hz (675 a 825 Hz) |
+| Máscara | passagem até 675 Hz (0,5 dB), rejeição a partir de 825 Hz (45 dB) |
 | Limite imposto pelo arquivo | atraso ≤ 431 amostras, ou seja, FIR com N ≤ 863 |
 | FIR adotado | Kaiser, N = 829, β = 3,975, corte em 750 Hz |
 | Atraso do FIR | 414 amostras = 8,625 ms (constante) |
@@ -52,8 +53,8 @@ das etapas 1, 2, 4a, 5 e 6 do enunciado e para a comparação da etapa 7. Os nú
 
 ```bash
 pip install -r requirements.txt
-python main.py        # executa as etapas 1, 2, 4a, 5 e 6 em cerca de 5 s
-python -m pytest      # 41 testes
+python main.py        # executa todas as etapas (FIR e IIR) em cerca de 5 s
+python -m pytest      # 51 testes
 ```
 
 Cada etapa também roda sozinha, por exemplo `python etapa4a_projeto_fir.py`. A etapa 6 precisa do
@@ -93,7 +94,8 @@ Parâmetros do grupo G07:
 | `receptor/espectro.py` | Densidade espectral (Welch) e potência por banda |
 | `receptor/analise_espectral.py` | Potência de cada canal comparada à do nosso |
 | `receptor/translacao.py` | Previsão teórica de onde cai cada canal após a translação |
-| `receptor/mascara.py` | Máscara do filtro (valores provisórios) |
+| `receptor/mascara.py` | Máscara do filtro usada pelos dois ramos |
+| `receptor/especificacao.py` | Dedução da máscara a partir dos dados (etapa 3) |
 | `receptor/resposta.py` | Resposta em frequência, fase, atraso de grupo e verificação da máscara (FIR e IIR) |
 | `receptor/fir.py` | Projeto do FIR de Kaiser e comparação com as janelas clássicas |
 | `receptor/recepcao.py` | Ponte com o demodulador, limite de atraso, BER, fator Q, abertura e trechos do olho |
@@ -101,10 +103,10 @@ Parâmetros do grupo G07:
 | `receptor/projeto.py` | Dados do grupo carregados e FIR adotado, compartilhados pelas etapas |
 | `receptor/resultados.py` | Gravação dos números em `resultados.json`, uma seção por etapa |
 | `receptor/graficos.py` | Estilo comum das figuras (fonte serifada, 16 cm de largura, vírgula decimal) |
-| `etapa1_analise_espectral.py` … `etapa6_estudo_de_ordem_fir.py` | Um script por etapa do enunciado |
+| `etapa1_analise_espectral.py` … `etapa6_estudo_de_ordem_fir.py` | Um script por etapa do enunciado (inclui `etapa3_especificacao_da_mascara.py`) |
 | `main.py` | Executa todas as etapas em ordem |
 | `verificar_base.py` | Conferência rápida dos dados, limites e demodulador |
-| `testes/` | 41 testes automatizados |
+| `testes/` | Testes automatizados (51 no total, com os do ramo IIR) |
 
 ### 3.3 Saídas
 
@@ -113,6 +115,7 @@ Parâmetros do grupo G07:
 | `figuras/espectro_r.png` | etapa 1 | Espectro de r[n] com os cinco canais |
 | `figuras/espectro_v.png` | etapa 2 | Espectro completo de v[n] |
 | `figuras/espectro_v_guarda.png` | etapa 2 | Nosso canal, vizinho mais próximo e banda de guarda |
+| `figuras/mascara_sobre_espectro.png` | etapa 3 | Máscara sobre o espectro de v[n], antes e depois de um filtro no limite |
 | `figuras/fir_modulo.png` | etapa 4a | Módulo do FIR sobre a máscara |
 | `figuras/fir_passagem.png` | etapa 4a | Faixa de passagem ampliada |
 | `figuras/fir_fase.png` | etapa 4a | Fase do FIR |
@@ -217,17 +220,40 @@ mede a potência em cada um e confere com a previsão.
 
 ---
 
-## 6. Máscara provisória e limite do arquivo
+## 6. Etapa 3: especificação da máscara
 
-A máscara final é responsabilidade da etapa 3 (João). Para não travar a programação, foi usada uma máscara
-provisória, definida em `receptor/mascara.py`:
+### Método
 
-| Parâmetro | Valor provisório | Origem |
+A máscara é deduzida dos dados pelo script `etapa3_especificacao_da_mascara.py` (cálculos em
+`receptor/especificacao.py`). Os valores ficam gravados em `receptor/mascara.py`, para que FIR e IIR usem
+exatamente a mesma máscara, e um teste garante que esse arquivo continua igual à dedução. Se os dados
+mudarem, o script interrompe a execução e avisa que a máscara precisa ser atualizada.
+
+| Parâmetro | Valor | Como foi obtido |
 |---|---|---|
-| Fim da passagem fp | 675 Hz | borda do nosso canal, (1 + β)·Rs/2 |
-| Início da rejeição fr | 825 Hz | borda do vizinho transladado, 1500 − 675 |
-| Ondulação máxima na passagem | 0,5 dB (pico a pico) | distorção pequena do pulso |
-| Atenuação mínima na rejeição | 45 dB | +20,2 dB de interferência e cerca de 25 dB de folga |
+| Fim da passagem fp | 675 Hz | borda do nosso canal: (1 + β)·Rs/2 = 1,35 × 1000/2 |
+| Início da rejeição fr | 825 Hz | borda do vizinho transladado: 1500 − 675 |
+| Largura da transição | 150 Hz | fr − fp |
+| Ondulação máxima na passagem | 0,5 dB pico a pico | variação de amplitude de 5,9 % (cerca de ±3 %), distorção pequena do pulso |
+| Atenuação mínima na rejeição | **45 dB** | ver a dedução abaixo |
+
+### Dedução da atenuação
+
+| Grandeza | Valor | Origem |
+|---|---|---|
+| Interferência dos vizinhos acima do nosso canal | 20,2 dB | medida em v[n]: os vizinhos de 4800 e 7800 Hz somados em 1500 Hz (etapa 2) |
+| Relação exigida pelo BPSK para BER = 10⁻⁶ | 10,5 dB | BER = Q(√(2x)), logo x = [erfc⁻¹(2·BER)]² |
+| **Mínimo necessário** | **30,7 dB** | 20,2 + 10,5 |
+| Máximo viável no arquivo | 46,7 dB | fórmula de Kaiser invertida com N = 863 e transição de 150 Hz |
+| **Escolhida** | **45 dB** | maior múltiplo de 5 dB que cabe no máximo viável |
+| Folga sobre o mínimo | 14,3 dB | 45 − 30,7 |
+| Relação sinal-interferência após o filtro | 24,8 dB | 45 − 20,2 |
+
+A conta trata a interferência que sobra após o filtro como se fosse ruído. É uma aproximação de projeto,
+suficiente para dimensionar a ordem de grandeza da atenuação.
+
+A fórmula de Kaiser invertida é $A = 2{,}285 \cdot \Delta\Omega \cdot (N-1) + 8$, com
+$\Delta\Omega = 2\pi \cdot 150/48.000$ rad/amostra.
 
 ### Limite imposto pelo tamanho do arquivo
 
@@ -242,8 +268,17 @@ Como o arquivo tem 76.800 amostras (índices 0 a 76.799), o atraso pode ser no m
 Para um FIR de fase linear, o atraso é $(N-1)/2$, então **N ≤ 863**. O código calcula esse limite a partir
 das constantes do próprio demodulador (`maior_fir_suportado`), sem número fixo.
 
-Esse limite pesa no projeto: com 60 dB de atenuação, o FIR de Kaiser precisaria de cerca de 1160
-coeficientes e não caberia. Por isso a atenuação provisória ficou em 45 dB.
+É esse limite que fixa o teto de 46,7 dB: com 60 dB, por exemplo, o FIR de Kaiser precisaria de cerca de
+1160 coeficientes e não caberia no arquivo.
+
+### Resultado
+
+![Máscara do filtro sobre o espectro de v[n]](../figuras/mascara_sobre_espectro.png)
+
+**Leitura da figura:** o nosso canal fica inteiro na faixa de passagem e os vizinhos transladados ficam
+inteiros na rejeição. A curva tracejada mostra o espectro após um filtro que atende à máscara no limite:
+os vizinhos caem cerca de 45 dB e terminam bem abaixo do nosso canal. A transição (675 a 825 Hz) não
+tem ganho especificado, e ali quase não há energia de nenhum canal.
 
 ---
 
@@ -443,7 +478,7 @@ enfrentaria.
 
 | Verificação | Resultado |
 |---|---|
-| `python -m pytest` | 41 testes passaram |
+| `python -m pytest` | 51 testes passaram (incluindo os do ramo IIR) |
 | Cobertura do pacote `receptor/` | 89 % (só `graficos.py`, que é estilo visual, fica de fora) |
 | `ruff check .` | nenhum aviso (inclui complexidade máxima 5 por função) |
 | Execução do zero numa pasta limpa, com ambiente novo e de outro diretório | 11 figuras geradas, texto correto, `resultados.json` idêntico ao do repositório, 4,8 s |
@@ -493,11 +528,10 @@ O que os testes cobrem:
 
 ## 13. Pendências e dependências
 
-- **Máscara final (João, etapa 3).** Se os valores mudarem, basta editar `MASCARA_PROVISORIA` em
-  `receptor/mascara.py` e rodar `python main.py`; todas as figuras e números são refeitos.
-- **Ramo IIR (Gabriel).** Pode reutilizar `resposta_de_secoes`, `verificar_mascara`, `fator_q_por_atraso`,
-  `avaliar_ponto` e `menor_que_funciona`. Os scripts dele entram na tupla `ETAPAS` do `main.py`, depois
-  da etapa 5.
+- **Máscara (etapa 3).** Está fechada e deduzida dos dados. O João usa os números da seção 6 no texto;
+  não há código a alterar.
+- **Ramo IIR (Gabriel).** Implementado (`docs/programacao2_gabriel.md`); as correções pendentes estão em
+  `docs/correcoes_ramo_iir.md`.
 - **Etapa 7.** Juntar os números desta seção 10 com os do IIR na tabela comparativa.
 
 ---
@@ -526,6 +560,7 @@ No padrão ABNT, a legenda fica acima da figura e a fonte, abaixo. Para todas:
 | `espectro_r.png` | Densidade espectral de potência do sinal recebido r[n]. Em azul, o canal do grupo (6,3 kHz); em cinza, os demais, com a diferença de potência em relação ao canal do grupo. |
 | `espectro_v.png` | Espectro de v[n] após a translação. Acima de cada faixa, a potência relativa ao canal do grupo (dB) e a portadora de origem (kHz); "2fc" indica a cópia do canal do grupo em 12,6 kHz. |
 | `espectro_v_guarda.png` | Detalhe do espectro de v[n]: o canal do grupo termina em 675 Hz e o vizinho mais próximo começa em 825 Hz, deixando 150 Hz de banda de guarda. |
+| `mascara_sobre_espectro.png` | Máscara do filtro sobre o espectro de v[n]: passagem até 675 Hz, rejeição a partir de 825 Hz; em tracejado, o espectro após um filtro que atende à máscara no limite (−45 dB na rejeição). |
 | `fir_modulo.png` | Módulo da resposta em frequência do FIR de Kaiser (N = 829) e borda da máscara na rejeição (−45 dB a partir de 825 Hz). |
 | `fir_passagem.png` | Faixa de passagem do FIR ampliada: a ondulação (0,09 dB pico a pico) fica dentro dos limites de ±0,25 dB. |
 | `fir_fase.png` | Fase desenrolada do FIR: uma reta, característica de fase linear. |

@@ -3,7 +3,7 @@
 Uso: python verificar_base.py
 """
 from receptor.configuracao import GRUPO, caminho_do_sinal, caminho_dos_parametros
-from receptor.mascara import MASCARA_PROVISORIA
+from receptor.mascara import MASCARA
 from receptor.parametros import ParametrosDoGrupo, ler_parametros
 from receptor.recepcao import maior_atraso_suportado, maior_fir_suportado, receber
 from receptor.sinal import ler_sinal, transladar_para_banda_base
@@ -17,7 +17,7 @@ def main() -> None:
 
     mostrar_parametros(parametros)
     mostrar_limites_do_sinal(len(sinal), parametros.taxa_de_amostragem_hz)
-    mostrar_mascara_provisoria()
+    mostrar_mascara()
     mostrar_recepcao_sem_filtro(transladar_para_banda_base(sinal, parametros))
 
 
@@ -35,9 +35,9 @@ def mostrar_limites_do_sinal(comprimento: int, taxa_de_amostragem_hz: float) -> 
     print(f"  Maior FIR de fase linear possível:     N = {maior_fir_suportado(comprimento)}")
 
 
-def mostrar_mascara_provisoria() -> None:
-    mascara = MASCARA_PROVISORIA
-    print("\nMáscara provisória")
+def mostrar_mascara() -> None:
+    mascara = MASCARA
+    print("\nMáscara do filtro")
     print(f"  Passagem até {mascara.fim_da_passagem_hz:.0f} Hz (ondulação {mascara.ondulacao_maxima_db} dB)")
     print(f"  Rejeição a partir de {mascara.inicio_da_rejeicao_hz:.0f} Hz (atenuação {mascara.atenuacao_minima_db} dB)")
 

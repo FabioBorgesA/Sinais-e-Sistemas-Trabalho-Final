@@ -13,7 +13,8 @@ projeto de filtro passa-baixas de tempo discreto. Grupo **G07** (canal 2, fc = 6
 | `receptor/parametros.py` | Leitura do arquivo de parâmetros |
 | `receptor/sinal.py` | Leitura do sinal e translação para a banda base |
 | `receptor/espectro.py` | Densidade espectral (Welch) e potência por banda |
-| `receptor/mascara.py` | Máscara do filtro (provisória até a etapa 3) |
+| `receptor/mascara.py` | Máscara do filtro usada pelos dois ramos |
+| `receptor/especificacao.py` | Dedução da máscara a partir dos dados (etapa 3) |
 | `receptor/recepcao.py` | Chamada ao demodulador, limite de atraso, BER, fator Q, abertura e diagrama de olho |
 | `receptor/analise_espectral.py` | Potência de cada canal comparada à do nosso |
 | `receptor/translacao.py` | Onde cai cada canal após a translação (termos de diferença e soma) |
@@ -44,6 +45,7 @@ python -m pytest      # roda os testes, incluindo as regras do enunciado
 |---|---|---|
 | `etapa1_analise_espectral.py` | 1 | `espectro_r.png` |
 | `etapa2_translacao.py` | 2 | `espectro_v.png`, `espectro_v_guarda.png` |
+| `etapa3_especificacao_da_mascara.py` | 3 | `mascara_sobre_espectro.png` |
 | `etapa4a_projeto_fir.py` | 4a | `fir_modulo.png`, `fir_passagem.png`, `fir_fase.png`, `fir_atraso_de_grupo.png` |
 | `filtro_iir.py` | 4b | `iir_modulo.png`, `iir_passagem.png`, `iir_fase.png`, `iir_atraso_grupo.png` |
 | `etapa5_recepcao_fir.py` | 5 (FIR) | `texto_decodificado.txt`, `bits_de_referencia.npy`, `fir_varredura_de_atraso.png`, `fir_olho.png` |
@@ -72,13 +74,13 @@ do enunciado; `filtro_iir.py` também pode ser executado sozinho após a recepç
 from receptor.configuracao import caminho_do_sinal, caminho_dos_parametros
 from receptor.parametros import ler_parametros
 from receptor.sinal import ler_sinal, transladar_para_banda_base
-from receptor.mascara import MASCARA_PROVISORIA
+from receptor.mascara import MASCARA
 from receptor.recepcao import receber, abertura_do_olho
 
 parametros = ler_parametros(caminho_dos_parametros())
 v = transladar_para_banda_base(ler_sinal(caminho_do_sinal()), parametros)
 # y = sosfilt(sos, v) ou lfilter(b, 1, v)
-# Para o IIR: resposta_de_secoes(sos, fs) e verificar_mascara(resposta, MASCARA_PROVISORIA)
+# Para o IIR: resposta_de_secoes(sos, fs) e verificar_mascara(resposta, MASCARA)
 # Atraso do IIR: varra candidatos com fator_q_por_atraso(y, atrasos, np.load('bits_de_referencia.npy'))
 # resultado = receber(y, atraso)
 # resultado.mensagem, resultado.crc_ok, resultado.bits, resultado.amostras_de_decisao

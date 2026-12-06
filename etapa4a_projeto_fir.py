@@ -12,7 +12,7 @@ from receptor.graficos import (
     COR_DA_CURVA, COR_DO_NOSSO_CANAL, COR_DO_TEXTO,
     nova_figura, numero_com_virgula, salvar_figura,
 )
-from receptor.mascara import MASCARA_PROVISORIA, MascaraDoFiltro
+from receptor.mascara import MASCARA, MascaraDoFiltro
 from receptor.projeto import carregar_dados_do_grupo, fir_adotado
 from receptor.resposta import RespostaEmFrequencia, VerificacaoDaMascara, resposta_de_coeficientes, verificar_mascara
 from receptor.resultados import registrar_secao
@@ -33,7 +33,7 @@ def main() -> None:
     dados = carregar_dados_do_grupo()
     taxa_hz = dados.taxa_de_amostragem_hz
     maximo_de_coeficientes = dados.maximo_de_coeficientes_fir
-    mascara = MASCARA_PROVISORIA
+    mascara = MASCARA
 
     filtro = fir_adotado(dados)
     resposta = resposta_de_coeficientes(filtro.coeficientes, SEM_DENOMINADOR, taxa_hz)

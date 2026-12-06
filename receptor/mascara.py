@@ -14,10 +14,10 @@ class MascaraDoFiltro:
         return self.inicio_da_rejeicao_hz - self.fim_da_passagem_hz
 
 
-# Provisória: o João fecha os valores finais na etapa 3 do relatório.
-# Passagem até a borda do nosso canal (675 Hz), rejeição a partir da borda do vizinho
-# transladado (1500 - 675 = 825 Hz) e atenuação compatível com FIR de N <= 863.
-MASCARA_PROVISORIA = MascaraDoFiltro(
+# Máscara do grupo G07, deduzida em etapa3_especificacao_da_mascara.py (receptor/especificacao.py).
+# Fica fixa aqui para que os dois ramos usem exatamente a mesma; um teste garante que ela
+# continua igual à dedução feita a partir dos dados.
+MASCARA = MascaraDoFiltro(
     fim_da_passagem_hz=675.0,
     inicio_da_rejeicao_hz=825.0,
     ondulacao_maxima_db=0.5,

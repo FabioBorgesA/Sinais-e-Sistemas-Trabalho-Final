@@ -19,7 +19,7 @@ from receptor.iir import (
     projetar_iir_eliptico,
     projetar_iir_eliptico_de_ordem,
 )
-from receptor.mascara import MASCARA_PROVISORIA, MascaraDoFiltro
+from receptor.mascara import MASCARA, MascaraDoFiltro
 from receptor.projeto import DadosDoGrupo, carregar_dados_do_grupo
 from receptor.recepcao import (
     fator_q_por_atraso,
@@ -56,7 +56,7 @@ def main() -> None:
 
 def projetar_e_gerar_graficos() -> None:
     dados = carregar_dados_do_grupo()
-    mascara = MASCARA_PROVISORIA
+    mascara = MASCARA
     filtro = projetar_iir_eliptico(mascara, dados.taxa_de_amostragem_hz)
     resposta = resposta_de_secoes(filtro.secoes, dados.taxa_de_amostragem_hz)
     verificacao = verificar_mascara(resposta, mascara)
@@ -82,7 +82,7 @@ def receber_com_iir() -> None:
             f"{ARQUIVO_DOS_BITS_DE_REFERENCIA} não existe; execute primeiro etapa5_recepcao_fir.py."
         )
     dados = carregar_dados_do_grupo()
-    filtro = projetar_iir_eliptico(MASCARA_PROVISORIA, dados.taxa_de_amostragem_hz)
+    filtro = projetar_iir_eliptico(MASCARA, dados.taxa_de_amostragem_hz)
     bits_de_referencia = np.load(ARQUIVO_DOS_BITS_DE_REFERENCIA)
     resposta = resposta_de_secoes(filtro.secoes, dados.taxa_de_amostragem_hz)
     filtrado = filtro.filtrar(dados.em_banda_base)
@@ -105,7 +105,7 @@ def estudar_ordem_iir() -> None:
             f"{ARQUIVO_DOS_BITS_DE_REFERENCIA} não existe; execute primeiro etapa5_recepcao_fir.py."
         )
     dados = carregar_dados_do_grupo()
-    filtro_adotado = projetar_iir_eliptico(MASCARA_PROVISORIA, dados.taxa_de_amostragem_hz)
+    filtro_adotado = projetar_iir_eliptico(MASCARA, dados.taxa_de_amostragem_hz)
     bits_de_referencia = np.load(ARQUIVO_DOS_BITS_DE_REFERENCIA)
     pontos = [
         avaliar_ordem(ordem, filtro_adotado, dados, bits_de_referencia)
@@ -157,7 +157,7 @@ def avaliar_ordem(
         filtrado, resposta, bits_de_referencia, len(dados.sinal_recebido)
     )
     atraso = int(atrasos[np.argmax(fatores_q)])
-    verificacao = verificar_mascara(resposta, MASCARA_PROVISORIA)
+    verificacao = verificar_mascara(resposta, MASCARA)
     return avaliar_ponto(
         ordem,
         filtrado,

@@ -5,7 +5,7 @@ import numpy as np
 
 from receptor.configuracao import caminho_do_sinal, caminho_dos_parametros
 from receptor.fir import FiltroFIR, menor_fir_kaiser_que_atende
-from receptor.mascara import MASCARA_PROVISORIA
+from receptor.mascara import MASCARA
 from receptor.parametros import ParametrosDoGrupo, ler_parametros
 from receptor.recepcao import maior_fir_suportado
 from receptor.sinal import ler_sinal, transladar_para_banda_base
@@ -34,5 +34,5 @@ def carregar_dados_do_grupo() -> DadosDoGrupo:
 
 
 def fir_adotado(dados: DadosDoGrupo) -> FiltroFIR:
-    return menor_fir_kaiser_que_atende(MASCARA_PROVISORIA, dados.taxa_de_amostragem_hz,
+    return menor_fir_kaiser_que_atende(MASCARA, dados.taxa_de_amostragem_hz,
                                        dados.maximo_de_coeficientes_fir)

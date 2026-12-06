@@ -12,7 +12,7 @@ from receptor.configuracao import ARQUIVO_DOS_BITS_DE_REFERENCIA
 from receptor.estudo_de_ordem import PontoDoEstudo, avaliar_ponto, maior_que_falha, menor_que_funciona
 from receptor.fir import FiltroFIR, projetar_fir_kaiser
 from receptor.graficos import COR_DA_CURVA, COR_DO_NOSSO_CANAL, COR_DO_TEXTO, nova_figura, salvar_figura
-from receptor.mascara import MASCARA_PROVISORIA
+from receptor.mascara import MASCARA
 from receptor.projeto import DadosDoGrupo, carregar_dados_do_grupo, fir_adotado
 from receptor.resposta import resposta_de_coeficientes, verificar_mascara
 from receptor.resultados import registrar_secao
@@ -48,10 +48,10 @@ def main() -> None:
 
 
 def avaliar_fir(numero_de_coeficientes: int, dados: DadosDoGrupo, bits_de_referencia: np.ndarray) -> PontoDoEstudo:
-    filtro = projetar_fir_kaiser(MASCARA_PROVISORIA, dados.taxa_de_amostragem_hz, numero_de_coeficientes)
+    filtro = projetar_fir_kaiser(MASCARA, dados.taxa_de_amostragem_hz, numero_de_coeficientes)
     resposta = resposta_de_coeficientes(filtro.coeficientes, SEM_DENOMINADOR, dados.taxa_de_amostragem_hz)
     return avaliar_ponto(numero_de_coeficientes, filtro.filtrar(dados.em_banda_base), filtro.atraso_amostras,
-                         bits_de_referencia, verificar_mascara(resposta, MASCARA_PROVISORIA))
+                         bits_de_referencia, verificar_mascara(resposta, MASCARA))
 
 
 def mostrar_resumo(minimo: PontoDoEstudo, falha: PontoDoEstudo, adotado: PontoDoEstudo, taxa_hz: float) -> None:
@@ -63,7 +63,7 @@ def mostrar_resumo(minimo: PontoDoEstudo, falha: PontoDoEstudo, adotado: PontoDo
     print(f"\nPonto de falha: N = {falha.tamanho}. Menor FIR que recupera os três blocos: N = {minimo.tamanho}.")
     print(f"Margem do adotado: {adotado.tamanho / minimo.tamanho:.1f} vezes mais coeficientes que o mínimo.")
     print(f"No mínimo, a atenuação a partir de 825 Hz é só {minimo.atenuacao_na_rejeicao_db:.1f} dB "
-          f"(a máscara pede {MASCARA_PROVISORIA.atenuacao_minima_db:.0f} dB).\n")
+          f"(a máscara pede {MASCARA.atenuacao_minima_db:.0f} dB).\n")
 
 
 def desenhar_taxa_de_erro(pontos: list[PontoDoEstudo], minimo: PontoDoEstudo, adotado: FiltroFIR):

@@ -5,7 +5,7 @@ from filtro_iir import calibrar_atraso
 from receptor.projeto import carregar_dados_do_grupo, fir_adotado
 from receptor.recepcao import receber
 from receptor.iir import projetar_iir_eliptico
-from receptor.mascara import MASCARA_PROVISORIA
+from receptor.mascara import MASCARA
 from receptor.resposta import resposta_de_secoes
 
 CODIGO_DE_VERIFICACAO_G07 = "BP3G-NBY9"
@@ -33,7 +33,7 @@ def test_iir_adotado_recupera_os_tres_blocos_iguais_ao_fir():
     bits_de_referencia = receber(
         filtro_fir.filtrar(dados.em_banda_base), filtro_fir.atraso_amostras
     ).bits
-    filtro_iir = projetar_iir_eliptico(MASCARA_PROVISORIA, dados.taxa_de_amostragem_hz)
+    filtro_iir = projetar_iir_eliptico(MASCARA, dados.taxa_de_amostragem_hz)
     filtrado = filtro_iir.filtrar(dados.em_banda_base)
     resposta = resposta_de_secoes(filtro_iir.secoes, dados.taxa_de_amostragem_hz)
     _, atrasos, fatores_q = calibrar_atraso(
