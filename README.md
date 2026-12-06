@@ -21,8 +21,10 @@ projeto de filtro passa-baixas de tempo discreto. Grupo **G07** (canal 2, fc = 6
 | `receptor/fir.py` | Projeto do FIR com janela de Kaiser e comparação com as janelas clássicas |
 | `receptor/estudo_de_ordem.py` | Avaliação de cada tamanho de filtro e busca do ponto de falha, para FIR e IIR |
 | `receptor/projeto.py` | Dados do grupo carregados e FIR adotado (compartilhados pelas etapas) |
+| `receptor/iir.py` | Projeto do IIR elíptico em SOS, aplicação causal e ordens das famílias |
 | `receptor/graficos.py` | Estilo comum das figuras do relatório |
 | `receptor/resultados.py` | Gravação dos números em `resultados.json` (uma seção por etapa) |
+| `filtro_iir.py` | Etapas 4b, 5 e 6 do IIR, usando os módulos compartilhados do receptor |
 | `testes/` | Testes automatizados (pytest) |
 | `figuras/` | Gráficos gerados para o relatório |
 | `texto_decodificado.txt` | Texto recuperado (entregável c) |
@@ -43,13 +45,15 @@ python -m pytest      # roda os testes, incluindo as regras do enunciado
 | `etapa1_analise_espectral.py` | 1 | `espectro_r.png` |
 | `etapa2_translacao.py` | 2 | `espectro_v.png`, `espectro_v_guarda.png` |
 | `etapa4a_projeto_fir.py` | 4a | `fir_modulo.png`, `fir_passagem.png`, `fir_fase.png`, `fir_atraso_de_grupo.png` |
+| `filtro_iir.py` | 4b | `iir_modulo.png`, `iir_passagem.png`, `iir_fase.png`, `iir_atraso_grupo.png` |
 | `etapa5_recepcao_fir.py` | 5 (FIR) | `texto_decodificado.txt`, `bits_de_referencia.npy`, `fir_varredura_de_atraso.png`, `fir_olho.png` |
+| `filtro_iir.py` | 5 (IIR) | `iir_varredura_de_atraso.png`, texto/CRC e BER comparada aos bits do FIR |
 | `etapa6_estudo_de_ordem_fir.py` | 6 (FIR) | `fir_ber_por_n.png`, `fir_fator_q_por_n.png` |
+| `filtro_iir.py` | 6 (IIR) | `iir_ber_ordem.png`, `iir_fator_q_por_ordem.png` |
 
-Todos os números vão para `resultados.json`, uma seção por etapa. Cada script também roda sozinho
-(`python etapa2_translacao.py`, por exemplo). `verificar_base.py` confere dados, limites e demodulador.
-
-Para incluir o ramo IIR, acrescente os scripts dele na tupla `ETAPAS` de `main.py`, depois da etapa 5.
+Todos os números vão para `resultados.json`, uma seção por etapa. `main.py` executa as etapas na ordem
+do enunciado; `filtro_iir.py` também pode ser executado sozinho após a recepção FIR ter gerado
+`bits_de_referencia.npy`. `verificar_base.py` confere dados, limites e demodulador.
 
 ## Como validar
 
