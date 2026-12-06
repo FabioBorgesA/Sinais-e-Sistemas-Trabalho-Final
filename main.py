@@ -12,15 +12,18 @@ import etapa2_translacao
 import etapa4a_projeto_fir
 import etapa5_recepcao_fir
 import etapa6_estudo_de_ordem_fir
+import filtro_iir
 
-# A ordem importa: a etapa 6 usa os bits de referência gravados pela etapa 5.
-# O ramo IIR entra aqui como novas linhas, depois da etapa 5.
+# A etapa 5 do IIR e os estudos de ordem usam a referência produzida pela recepção FIR.
 ETAPAS = (
     ("Etapa 1 - análise espectral de r[n]", etapa1_analise_espectral.main),
     ("Etapa 2 - translação para a banda base", etapa2_translacao.main),
     ("Etapa 4a - projeto do FIR", etapa4a_projeto_fir.main),
+    ("Etapa 4b - projeto do IIR", filtro_iir.projetar_e_gerar_graficos),
     ("Etapa 5 - recepção com o FIR", etapa5_recepcao_fir.main),
+    ("Etapa 5 - recepção com o IIR", filtro_iir.receber_com_iir),
     ("Etapa 6 - estudo de ordem do FIR", etapa6_estudo_de_ordem_fir.main),
+    ("Etapa 6 - estudo de ordem do IIR", filtro_iir.estudar_ordem_iir),
 )
 
 
