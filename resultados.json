@@ -3074,5 +3074,107 @@
         "atenuacao_db": 45.08
       }
     ]
+  },
+  "projeto_iir": {
+    "figuras": [
+      "figuras\\iir_modulo.png",
+      "figuras\\iir_passagem.png",
+      "figuras\\iir_fase.png",
+      "figuras\\iir_atraso_grupo.png"
+    ],
+    "familias_ordens_minimas": {
+      "butterworth": 32,
+      "chebyshev_1": 11,
+      "chebyshev_2": 11,
+      "eliptico": 6
+    },
+    "familia": "eliptico",
+    "ordem": 6,
+    "secoes_sos": 3,
+    "multiplicacoes_por_amostra": 15,
+    "ondulacao_na_passagem_db": 0.5,
+    "atenuacao_na_rejeicao_db": 45.0,
+    "atende_a_mascara": true
+  },
+  "recepcao_iir": {
+    "figuras": [
+      "figuras\\iir_varredura_de_atraso.png"
+    ],
+    "texto_decodificado": "TI0116 PROJETO FINAL | GRUPO G07 | CODIGO BP3G-NBY9",
+    "crc_ok": [
+      true,
+      true,
+      true
+    ],
+    "atraso_grupo_medio_0_300hz": 40.939,
+    "atraso_amostras": 41,
+    "ber_contra_fir": 0.0
+  },
+  "estudo_de_ordem_iir": {
+    "figuras": [
+      "figuras\\iir_ber_ordem.png",
+      "figuras\\iir_fator_q_por_ordem.png"
+    ],
+    "ordem_minima_funcional": 4,
+    "ponto_de_falha_ordem": 3,
+    "ber_no_ponto_de_falha": 0.149621,
+    "ordem_adotada": 6,
+    "margem_de_ordem": 2,
+    "pontos": [
+      {
+        "ordem": 6,
+        "atraso_amostras": 41,
+        "ber": 0.0,
+        "crcs_ok": true,
+        "fator_q": 8.504,
+        "atenuacao_na_rejeicao_db": 45.0,
+        "ondulacao_na_passagem_db": 0.5
+      },
+      {
+        "ordem": 5,
+        "atraso_amostras": 36,
+        "ber": 0.0,
+        "crcs_ok": true,
+        "fator_q": 11.017,
+        "atenuacao_na_rejeicao_db": 23.9,
+        "ondulacao_na_passagem_db": 0.5
+      },
+      {
+        "ordem": 4,
+        "atraso_amostras": 30,
+        "ber": 0.0,
+        "crcs_ok": true,
+        "fator_q": 6.208,
+        "atenuacao_na_rejeicao_db": 11.08,
+        "ondulacao_na_passagem_db": 0.5
+      },
+      {
+        "ordem": 3,
+        "atraso_amostras": 23,
+        "ber": 0.149621,
+        "crcs_ok": false,
+        "fator_q": 1.111,
+        "atenuacao_na_rejeicao_db": 4.54,
+        "ondulacao_na_passagem_db": 0.5
+      },
+      {
+        "ordem": 2,
+        "atraso_amostras": 19,
+        "ber": 0.361111,
+        "crcs_ok": false,
+        "fator_q": 0.368,
+        "atenuacao_na_rejeicao_db": 1.72,
+        "ondulacao_na_passagem_db": 0.5
+      },
+      {
+        "ordem": 1,
+        "atraso_amostras": 6,
+        "ber": 0.464015,
+        "crcs_ok": false,
+        "fator_q": 0.187,
+        "atenuacao_na_rejeicao_db": 0.73,
+        "ondulacao_na_passagem_db": 0.4999
+      }
+    ]
   }
 }
