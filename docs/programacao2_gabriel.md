@@ -2,11 +2,9 @@
 
 **Projeto Final TI0116 Sinais e Sistemas (UFC, 2026.2)**, grupo **G07**, responsável: Gabriel.
 
-Este documento explica o ramo IIR do projeto: por que ele é necessário, como o filtro é projetado e
-avaliado, como se conecta à recepção já implementada e quais resultados podem ser usados na comparação
-final com o FIR. A máscara usada nos resultados abaixo ainda está definida como provisória em
-`receptor/mascara.py`; quando os valores finais da etapa 3 forem confirmados, é necessário executar o
-projeto novamente e atualizar os resultados.
+Este documento descreve o ramo IIR, sua conexão com a recepção compartilhada e os resultados para
+comparação com o FIR. A máscara definida na etapa 3 está centralizada em `receptor/mascara.py` e é
+compartilhada pelos dois filtros.
 
 ---
 
@@ -61,14 +59,16 @@ python main.py
 O `main.py` roda o fluxo na ordem necessária: projeta os filtros, executa a recepção FIR para gerar
 `bits_de_referencia.npy`, executa a recepção IIR e, por fim, estuda as ordens dos dois filtros.
 
-Também é possível executar somente o ramo IIR:
+Também é possível executar cada etapa IIR separadamente:
 
 ```bash
-python filtro_iir.py
+python etapa4b_projeto_iir.py
+python etapa5_recepcao_iir.py
+python etapa6_estudo_de_ordem_iir.py
 ```
 
-Nesse caso, é necessário executar antes a recepção FIR, pois as etapas 5 e 6 do IIR usam
-`bits_de_referencia.npy`. O script informa explicitamente se esse arquivo estiver ausente.
+As etapas 5 e 6 precisam que a recepção FIR tenha gerado `bits_de_referencia.npy`; a ausência do
+arquivo é informada explicitamente.
 
 Para validar o projeto:
 
@@ -81,14 +81,16 @@ python -m ruff check .
 
 | Arquivo | Responsabilidade |
 |---|---|
-| `receptor/iir.py` | Representa o filtro, projeta o elíptico em SOS, aplica a filtragem causal e calcula as ordens mínimas das famílias. |
-| `filtro_iir.py` | Organiza as etapas 4b, 5 e 6, produz as figuras, calibra o atraso e registra os resultados. |
+| `receptor/iir.py` | Representa e projeta o elíptico em SOS, aplica a filtragem causal e calcula as ordens mínimas das famílias. |
+| `etapa4b_projeto_iir.py` | Executa o projeto, verifica a máscara, desenha as respostas e registra os resultados da etapa 4b. |
+| `etapa5_recepcao_iir.py` | Filtra, calibra o atraso, recebe o sinal e registra os resultados da etapa 5. |
+| `etapa6_estudo_de_ordem_iir.py` | Mede o desempenho das ordens reduzidas e registra os resultados da etapa 6. |
 | `receptor/mascara.py` | Define as bordas e os limites usados no projeto e na verificação do filtro. |
 | `receptor/resposta.py` | Calcula módulo, fase e atraso de grupo; verifica ondulação e atenuação para FIR e IIR. |
 | `receptor/recepcao.py` | Chama o demodulador existente e calcula CRCs, BER e fator Q. |
 | `receptor/estudo_de_ordem.py` | Reúne as métricas de cada ordem e determina o ponto mínimo funcional. |
 | `receptor/resultados.py` | Grava cada etapa em sua própria seção de `resultados.json`. |
-| `main.py` | Insere as etapas IIR no fluxo completo do projeto. |
+| `main.py` | Insere as três etapas IIR no fluxo completo do projeto. |
 | `testes/test_iir.py` e `testes/test_projeto.py` | Verificam o projeto, a filtragem e a recuperação com os dados do grupo. |
 
 O demodulador fornecido pelo professor não é alterado. O IIR passa o sinal filtrado e o atraso
@@ -98,7 +100,7 @@ escolhido para a interface de recepção já usada pelo ramo FIR.
 
 ### Máscara usada
 
-O projeto atual usa a máscara provisória compartilhada com o FIR:
+O projeto usa a máscara compartilhada com o FIR:
 
 | Grandeza | Valor | Interpretação |
 |---|---:|---|
@@ -107,10 +109,8 @@ O projeto atual usa a máscara provisória compartilhada com o FIR:
 | Ondulação máxima na passagem | 0,5 dB pico a pico | Limita a variação do módulo na passagem. |
 | Atenuação mínima na rejeição | 45 dB | Limita o ganho na faixa de rejeição. |
 
-A largura da transição é 150 Hz. Esses valores estão centralizados em
-`MASCARA_PROVISORIA`, de modo que os dois ramos usam as mesmas especificações. Eles são provisórios
-até a definição final da máscara na etapa 3; não devem ser apresentados como valores definitivos se
-forem alterados pelo responsável por essa etapa.
+A largura da transição é 150 Hz. Os quatro valores estão centralizados em `MASCARA`, e a etapa 3
+deduz e confere essa especificação a partir dos dados do grupo.
 
 ### Como o filtro é calculado
 
@@ -127,7 +127,8 @@ alta. Essa representação é a usada tanto no cálculo da resposta (`sosfreqz`)
 
 O projeto também calcula a menor ordem para quatro famílias — Butterworth, Chebyshev I, Chebyshev II
 e elíptica — usando a mesma máscara. Com os parâmetros atuais, as ordens calculadas são 32, 11, 11 e
-6, respectivamente. O filtro adotado é o elíptico de ordem 6.
+6, respectivamente. O filtro adotado é o elíptico de ordem 6. O projeto usa os 0,5 dB completos da
+máscara, sem folga adicional; a ondulação é, por construção, colocada no limite especificado.
 
 ### Verificação da resposta e figuras
 
@@ -193,6 +194,9 @@ A definição de **ordem mínima funcional** é a menor ordem para a qual todos 
 partir dela também recuperam os três blocos. Isso evita classificar como mínimo um acerto isolado
 abaixo do ponto de falha.
 
+O atraso de cada ordem é recalibrado maximizando o fator Q das amostras de decisão contra os bits
+de referência do FIR. Isso difere do FIR, cujo atraso é teórico e vale $(N - 1)/2$.
+
 Com a máscara e os dados atuais, a ordem mínima funcional é 4; a ordem 3 é o primeiro ponto de
 falha. A ordem 6 continua sendo a ordem adotada pelo projeto, porque é a menor das famílias
 comparadas que atende à máscara atual. Portanto, “ordem mínima funcional” significa que a recepção
@@ -211,11 +215,25 @@ Valores registrados na execução atual em `resultados.json`:
 | Atenuação na rejeição | 45,00 dB |
 | Máscara atendida pelo projeto adotado | Sim |
 | Atraso médio de grupo em 0–300 Hz | 40,939 amostras |
-| Atraso escolhido para a recepção | 41 amostras |
+| Atraso escolhido para a recepção | 41 amostras (0,854 ms) |
 | CRCs corretos | 3 de 3 |
 | BER contra a referência FIR | 0 |
 | Menor ordem funcional | 4 |
 | Primeira ordem abaixo do mínimo que falha | 3 |
+| Margem de ordem adotada sobre a mínima (6/4) | 1,5× |
+| Fator Q do IIR adotado / FIR adotado | 8,504 / 13,258 |
+| Atenuação da ordem 5 | 23,90 dB (não atende aos 45 dB da máscara) |
+
+O atraso de grupo cresce de aproximadamente 35 amostras em baixas frequências para cerca de 336
+amostras até 675 Hz, com pico de aproximadamente 344 perto de 680 Hz, junto à borda da passagem.
+Essa variação é o principal compromisso de fase do IIR. Embora o IIR recupere os bits do FIR com
+BER zero, seu fator Q de 8,5 é inferior aos 13,3 do FIR, indicando amostras de decisão menos
+robustas e um olho mais fechado. A ordem 5 tem fator Q maior (11,0) que a ordem 6 (8,5): o aumento
+da ordem eleva o pico de atraso na borda e a interferência entre símbolos. A ordem 6 é adotada
+porque a ordem 5 não atende à máscara, com apenas 23,9 dB de atenuação na rejeição.
+
+A margem de ordem segue o mesmo critério do FIR: razão entre o filtro adotado e o mínimo funcional
+(6/4 = 1,5×), não a diferença entre as ordens.
 
 Esses resultados dependem dos dados G07 e da máscara atualmente configurada. Se os dados ou a
 máscara mudarem, `resultados.json` e as figuras devem ser gerados novamente antes de atualizar o
@@ -240,16 +258,17 @@ relatório.
 |---|---|---|
 | Estrutura | Elíptica, ordem 6, 3 seções SOS | Kaiser, 829 coeficientes |
 | Multiplicações por amostra | 15 | 829, ou 415 explorando simetria |
-| Atraso usado na recepção | 41 amostras | 414 amostras |
-| Atraso de grupo | Varia com a frequência | Constante na faixa útil por ter fase linear |
-| Recuperação dos blocos | 3 CRCs corretos | 3 CRCs corretos |
+| Atraso usado na recepção | 41 amostras (0,85 ms) | 414 amostras (8,62 ms) |
+| Atraso de grupo | ~35–336 amostras na passagem; pico ~344 junto à borda | Constante na faixa útil por ter fase linear |
+| Fator Q | 8,5 | 13,3 |
+| Recuperação dos blocos | 3 CRCs corretos; BER zero contra FIR | 3 CRCs corretos |
 | BER do IIR contra os bits FIR | 0 | Referência da comparação |
 
-O IIR adotado exige muito menos multiplicações e tem atraso menor. Em contrapartida, seu atraso de
-grupo não é constante, então o valor de 41 amostras é uma escolha de amostragem para o demodulador,
-não um atraso uniforme de todas as componentes do sinal. Para a etapa 7, a comparação deve incluir
-esse compromisso entre custo, atraso e resposta de fase, além de confirmar que os dois filtros
-recuperam o mesmo conteúdo.
+O IIR adotado exige muito menos multiplicações e tem atraso menor, mas o fator Q mais baixo mostra
+que a abertura do olho é menor. Seu atraso de grupo não é constante, então as 41 amostras são uma
+escolha de amostragem para o demodulador, não um atraso uniforme de todas as componentes do sinal.
+Para a etapa 7, a comparação deve incluir esse compromisso entre custo, atraso e resposta de fase,
+além de confirmar que os dois filtros recuperam o mesmo conteúdo.
 
 ## 10. Decisões importantes
 
@@ -273,6 +292,6 @@ Os testes do ramo IIR verificam que:
 - as ordens calculadas para as quatro famílias são inteiras;
 - com os dados reais, o IIR recupera os três blocos e seus bits são iguais aos da recepção FIR.
 
-Na validação do projeto, `python -m pytest` passou com 46 testes, `python -m ruff check .` passou e
+Na validação do projeto, `python -m pytest` passou com 47 testes, `ruff check .` passou e
 `python main.py` concluiu todas as etapas. Esses resultados validam a versão e os dados usados nessa
 execução; repita os comandos após alterações na máscara, no código ou nos dados.
