@@ -3,8 +3,9 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from receptor.configuracao import caminho_do_sinal, caminho_dos_parametros
+from receptor.configuracao import ARQUIVO_DOS_BITS_DE_REFERENCIA, caminho_do_sinal, caminho_dos_parametros
 from receptor.fir import FiltroFIR, menor_fir_kaiser_que_atende
+from receptor.iir import FiltroIIR, projetar_iir_eliptico
 from receptor.mascara import MASCARA
 from receptor.parametros import ParametrosDoGrupo, ler_parametros
 from receptor.recepcao import maior_fir_suportado
@@ -36,3 +37,15 @@ def carregar_dados_do_grupo() -> DadosDoGrupo:
 def fir_adotado(dados: DadosDoGrupo) -> FiltroFIR:
     return menor_fir_kaiser_que_atende(MASCARA, dados.taxa_de_amostragem_hz,
                                        dados.maximo_de_coeficientes_fir)
+
+
+def iir_adotado(dados: DadosDoGrupo) -> FiltroIIR:
+    return projetar_iir_eliptico(MASCARA, dados.taxa_de_amostragem_hz)
+
+
+def carregar_bits_de_referencia() -> np.ndarray:
+    if not ARQUIVO_DOS_BITS_DE_REFERENCIA.exists():
+        raise FileNotFoundError(
+            f"{ARQUIVO_DOS_BITS_DE_REFERENCIA} não existe; execute primeiro etapa5_recepcao_fir.py."
+        )
+    return np.load(ARQUIVO_DOS_BITS_DE_REFERENCIA)
