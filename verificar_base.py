@@ -37,7 +37,7 @@ def mostrar_limites_do_sinal(comprimento: int, taxa_de_amostragem_hz: float) -> 
 
 def mostrar_mascara() -> None:
     mascara = MASCARA
-    print("\nMáscara do filtro")
+    print("\nMáscara especificada na etapa 3")
     print(f"  Passagem até {mascara.fim_da_passagem_hz:.0f} Hz (ondulação {mascara.ondulacao_maxima_db} dB)")
     print(f"  Rejeição a partir de {mascara.inicio_da_rejeicao_hz:.0f} Hz (atenuação {mascara.atenuacao_minima_db} dB)")
 
