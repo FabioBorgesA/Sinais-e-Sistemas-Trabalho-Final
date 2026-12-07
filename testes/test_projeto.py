@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 
 from etapa6_estudo_de_ordem_iir import resumir_estudo
-from etapa5_recepcao_iir import calibrar_atraso
+from receptor.calibracao_de_atraso import calibrar_atraso
 from receptor.estudo_de_ordem import PontoDoEstudo
 from receptor.projeto import carregar_dados_do_grupo, fir_adotado, iir_adotado
 from receptor.recepcao import receber
@@ -50,10 +50,8 @@ def test_iir_adotado_recupera_os_tres_blocos_iguais_ao_fir():
     filtro_iir = iir_adotado(dados)
     filtrado = filtro_iir.filtrar(dados.em_banda_base)
     resposta = resposta_de_secoes(filtro_iir.secoes, dados.taxa_de_amostragem_hz)
-    _, atrasos, fatores_q = calibrar_atraso(
-        filtrado, resposta, bits_de_referencia, len(dados.sinal_recebido)
-    )
-    resultado = receber(filtrado, int(atrasos[np.argmax(fatores_q)]))
+    calibracao = calibrar_atraso(filtrado, resposta, bits_de_referencia, len(dados.sinal_recebido))
+    resultado = receber(filtrado, calibracao.melhor_atraso)
 
     assert resultado.todos_os_blocos_corretos
     np.testing.assert_array_equal(resultado.bits, bits_de_referencia)

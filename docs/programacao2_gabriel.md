@@ -84,6 +84,7 @@ python -m ruff check .
 | `receptor/iir.py` | Representa e projeta o elíptico em SOS, aplica a filtragem causal e calcula as ordens mínimas das famílias. |
 | `etapa4b_projeto_iir.py` | Executa o projeto, verifica a máscara, desenha as respostas e registra os resultados da etapa 4b. |
 | `etapa5_recepcao_iir.py` | Filtra, calibra o atraso, recebe o sinal e registra os resultados da etapa 5. |
+| `receptor/calibracao_de_atraso.py` | Calcula o atraso de grupo médio de 0 a 300 Hz e escolhe o atraso de maior fator Q (usado nas etapas 5 e 6). |
 | `etapa6_estudo_de_ordem_iir.py` | Mede o desempenho das ordens reduzidas e registra os resultados da etapa 6. |
 | `receptor/mascara.py` | Define as bordas e os limites usados no projeto e na verificação do filtro. |
 | `receptor/resposta.py` | Calcula módulo, fase e atraso de grupo; verifica ondulação e atenuação para FIR e IIR. |

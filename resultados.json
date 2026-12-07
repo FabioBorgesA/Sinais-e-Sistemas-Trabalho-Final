@@ -3136,7 +3136,10 @@
     "ponto_de_falha_ordem": 3,
     "ber_no_ponto_de_falha": 0.149621,
     "ordem_adotada": 6,
-    "margem_de_ordem": 2,
+    "margem_de_ordem": 1.5,
+    "atraso_no_adotado_ms": 0.854,
+    "fator_q_no_minimo": 6.208,
+    "fator_q_no_adotado": 8.504,
     "pontos": [
       {
         "ordem": 6,

@@ -14,6 +14,8 @@ projeto de filtro passa-baixas de tempo discreto. Grupo **G07** (canal 2, fc = 6
 | `receptor/sinal.py` | Leitura do sinal e translação para a banda base |
 | `receptor/espectro.py` | Densidade espectral (Welch) e potência por banda |
 | `receptor/mascara.py` | Máscara compartilhada dos filtros, definida na etapa 3 |
+| `receptor/especificacao.py` | Dedução da máscara a partir dos dados (etapa 3) |
+| `receptor/calibracao_de_atraso.py` | Escolha do atraso do IIR pelo atraso de grupo e pelo fator Q |
 | `receptor/recepcao.py` | Chamada ao demodulador, limite de atraso, BER, fator Q, abertura e diagrama de olho |
 | `receptor/analise_espectral.py` | Potência de cada canal comparada à do nosso |
 | `receptor/translacao.py` | Onde cai cada canal após a translação (termos de diferença e soma) |
@@ -46,6 +48,7 @@ python -m pytest      # roda os testes, incluindo as regras do enunciado
 |---|---|---|
 | `etapa1_analise_espectral.py` | 1 | `espectro_r.png` |
 | `etapa2_translacao.py` | 2 | `espectro_v.png`, `espectro_v_guarda.png` |
+| `etapa3_especificacao_da_mascara.py` | 3 | `mascara_sobre_espectro.png` |
 | `etapa4a_projeto_fir.py` | 4a | `fir_modulo.png`, `fir_passagem.png`, `fir_fase.png`, `fir_atraso_de_grupo.png` |
 | `etapa4b_projeto_iir.py` | 4b | `iir_modulo.png`, `iir_passagem.png`, `iir_fase.png`, `iir_atraso_grupo.png` |
 | `etapa5_recepcao_fir.py` | 5 (FIR) | `texto_decodificado.txt`, `bits_de_referencia.npy`, `fir_varredura_de_atraso.png`, `fir_olho.png` |

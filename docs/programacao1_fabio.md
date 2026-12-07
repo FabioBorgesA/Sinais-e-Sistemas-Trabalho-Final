@@ -54,7 +54,7 @@ das etapas 1, 2, 3, 4a, 5 e 6 do enunciado e para a comparação da etapa 7. Os 
 ```bash
 pip install -r requirements.txt
 python main.py        # executa todas as etapas (FIR e IIR) em cerca de 5 s
-python -m pytest      # 51 testes
+python -m pytest      # 57 testes
 ```
 
 Cada etapa também roda sozinha, por exemplo `python etapa4a_projeto_fir.py`. A etapa 6 precisa do
@@ -106,7 +106,7 @@ Parâmetros do grupo G07:
 | `etapa1_analise_espectral.py` … `etapa6_estudo_de_ordem_fir.py` | Um script por etapa do enunciado (inclui `etapa3_especificacao_da_mascara.py`) |
 | `main.py` | Executa todas as etapas em ordem |
 | `verificar_base.py` | Conferência rápida dos dados, limites e demodulador |
-| `testes/` | Testes automatizados (51 no total, com os do ramo IIR) |
+| `testes/` | Testes automatizados (57 no total, com os do ramo IIR) |
 
 ### 3.3 Saídas
 
@@ -478,7 +478,7 @@ enfrentaria.
 
 | Verificação | Resultado |
 |---|---|
-| `python -m pytest` | 51 testes passaram (incluindo os do ramo IIR) |
+| `python -m pytest` | 57 testes passaram (incluindo os do ramo IIR e a garantia de que o `main.py` roda todas as etapas) |
 | Cobertura do pacote `receptor/` | 89 % (só `graficos.py`, que é estilo visual, fica de fora) |
 | `ruff check .` | nenhum aviso (inclui complexidade máxima 5 por função) |
 | Execução do zero numa pasta limpa, com ambiente novo e de outro diretório | 11 figuras geradas, texto correto, `resultados.json` idêntico ao do repositório, 4,8 s |

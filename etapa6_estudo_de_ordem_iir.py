@@ -3,8 +3,7 @@ from pathlib import Path
 
 import numpy as np
 
-from etapa4b_projeto_iir import ALTURA_DA_FIGURA_CM
-from etapa5_recepcao_iir import calibrar_atraso
+from receptor.calibracao_de_atraso import calibrar_atraso
 from receptor.estudo_de_ordem import PontoDoEstudo, avaliar_ponto, maior_que_falha, menor_que_funciona
 from receptor.graficos import COR_DA_CURVA, COR_DO_TEXTO, nova_figura, salvar_figura
 from receptor.iir import FiltroIIR, projetar_iir_eliptico_de_ordem
@@ -19,6 +18,7 @@ from receptor.resposta import resposta_de_secoes, verificar_mascara
 from receptor.resultados import registrar_secao
 
 SECAO_ESTUDO = "estudo_de_ordem_iir"
+ALTURA_DA_FIGURA_CM = 7.5
 MS_POR_S = 1000
 
 
@@ -56,10 +56,7 @@ def avaliar_ordem(
     filtro = projetar_iir_eliptico_de_ordem(filtro_adotado, ordem)
     resposta = resposta_de_secoes(filtro.secoes, dados.taxa_de_amostragem_hz)
     filtrado = filtro.filtrar(dados.em_banda_base)
-    _, atrasos, fatores_q = calibrar_atraso(
-        filtrado, resposta, bits_de_referencia, len(dados.sinal_recebido)
-    )
-    atraso = int(atrasos[np.argmax(fatores_q)])
+    atraso = calibrar_atraso(filtrado, resposta, bits_de_referencia, len(dados.sinal_recebido)).melhor_atraso
     verificacao = verificar_mascara(resposta, MASCARA)
     return avaliar_ponto(ordem, filtrado, atraso, bits_de_referencia, verificacao)
 
